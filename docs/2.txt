@@ -1,0 +1,28 @@
+prisma relation -> 
+
+1) one to one 
+
+
+2) one to many (mostly used)
+model A {
+  id  String @id @default(cuid())
+  bId String @map("b_id")
+  b   B      @relation(fields: [bId], references: [id])
+}
+
+model B {
+  id String @id @default(cuid())
+  a  A[]
+}
+
+
+3) many to many
+model A {
+  id String @id @default(cuid())
+  b B[]
+}
+
+model B {
+  id String @id @default(cuid())
+  a A[]
+}

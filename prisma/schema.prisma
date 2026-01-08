@@ -1,0 +1,74 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Gender {
+  MALE
+  FEMALE
+}
+
+enum Role {
+  END_USER
+  ADMIN
+}
+
+model User {
+  id        String    @id @default(cuid())
+  name      String
+  email     String
+  role      Role      @default(END_USER)
+  gender    Gender
+  createdAt DateTime  @default(now()) @map("created_at") // renamea the col in db
+  updatedAt DateTime? @updatedAt @map("updated_at")
+  todos     Todo[]
+
+  @@unique([email, role]) // compounded unique cols
+  @@index([gender]) // docs_ 1
+  @@map("users") // renames the table in db
+}
+
+model Todo {
+  id         String    @id @default(cuid())
+  title      String
+  completed  Boolean   @default(false)
+  userId     String    @map("user_id")
+  categoryId String    @map("category_id")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime? @updatedAt @map("updated_at")
+
+  // docs_2
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Cascade means -> when user is deleted, user's todos are deleted
+  category Category @relation(fields: [categoryId], references: [id])
+
+  @@index([userId])
+  @@map("todos")
+}
+
+enum Name {
+  HOME
+  WORK
+  PERSONAL
+}
+
+model Category {
+  id        String    @id @default(cuid())
+  name      Name
+  tags      String[]
+  todos     Todo[]
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime? @updatedAt @map("updated_at")
+
+  @@map("categories")
+}

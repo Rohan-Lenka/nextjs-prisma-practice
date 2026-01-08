@@ -1,0 +1,20 @@
+1) @@index indexes the specified columns
+for more -> read about indexing in postgreSQL
+
+2) read becomes faster but insert, update and delete become slower & increase DB size 
+specifically for that column.
+
+3) When to use @@index ->
+Use @@index when a field (or combination of fields) is frequently used in queries such as:
+WHERE filters
+ORDER BY
+JOIN conditions
+findMany, findFirst, count with filters
+
+4) When NOT to use @@index ->
+-Table is small (few hundred rows)
+-Field is rarely queried
+-Field has very low selectivity. e.g. isActive: Boolean or enums are used
+-Field is frequently updated
+
+5) NOTE_ @id (PRIMARY KEY) & @unique (UNIQUE) already index the column.  
